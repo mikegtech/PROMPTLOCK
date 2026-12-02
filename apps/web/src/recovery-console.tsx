@@ -99,10 +99,10 @@ function EvidencePanel({ incident, investigation }: {
         ) : null}
         {investigation ? (
           <>
-            <div className="evidence-source">
-              <span className="label">Context source</span>
-              <span>{investigation.context.transport === 'agentcore-gateway' ? 'AgentCore Gateway' : 'Local fixture'}</span>
-            </div>
+            <dl className="scope evidence-source">
+              <div><dt>Context transport</dt><dd>{investigation.context.transport === 'agentcore-gateway' ? 'AgentCore Gateway' : 'Local lookup'}</dd></div>
+              <div><dt>Context backing</dt><dd>Pinned synthetic fixture</dd></div>
+            </dl>
             <div className="artifacts">
               {investigation.context.artifacts.map((artifact) => (
                 <details key={artifact.id} className="artifact">
@@ -130,18 +130,22 @@ function EvidencePanel({ incident, investigation }: {
 
 function RecoveryReceipt({ result }: { result: ExecutionResult }) {
   const simulated = result.mode === 'simulation';
+  const verifiedAwsRecovery = !simulated && result.status === 'recovered' && result.after === 'healthy' && result.awsRequestId;
   return (
     <div className="recovery-receipt" role="status">
-      <div className="receipt-heading"><span className="receipt-icon" aria-hidden="true">✓</span><strong>{simulated ? 'Simulated recovery verified' : 'AWS recovery verified'}</strong></div>
-      {result.before && result.after ? (
-        <div className="health-transition">
-          <HealthPill state={result.before} />
-          <span aria-hidden="true">→</span>
-          <HealthPill state={result.after} />
-        </div>
-      ) : null}
-      {result.awsRequestId ? <p className="receipt-reference">AWS request <code>{result.awsRequestId}</code></p> : null}
-      {simulated ? <p className="receipt-reference">Local state verified · no AWS write</p> : null}
+      <div className="receipt-copy">
+        <div className="receipt-heading"><span className="receipt-icon" aria-hidden="true">✓</span><strong>{simulated ? 'Simulated recovery verified' : 'AWS recovery verified'}</strong></div>
+        {result.before && result.after ? (
+          <div className="health-transition">
+            <HealthPill state={result.before} />
+            <span aria-hidden="true">→</span>
+            <HealthPill state={result.after} />
+          </div>
+        ) : null}
+        {result.awsRequestId ? <p className="receipt-reference">AWS request <code>{result.awsRequestId}</code></p> : null}
+        {simulated ? <p className="receipt-reference">Local state verified · no AWS write</p> : null}
+      </div>
+      {verifiedAwsRecovery && <img className="receipt-art" src="/images/locky-recovery-verified.webp" alt="" width={76} height={76} />}
     </div>
   );
 }
@@ -150,9 +154,12 @@ function TamperResult({ result }: { result: ExecutionResult }) {
   const denied = result.status === 'denied' && !result.mutationAttempted;
   return (
     <div className={denied ? 'denial-receipt' : 'warning-receipt'} role="status" data-testid="tamper-result">
-      <div className="receipt-heading"><span className="receipt-icon" aria-hidden="true">{denied ? '×' : '!'}</span><strong>{denied ? 'Execution denied' : 'Denial could not be verified'}</strong></div>
-      {result.reason && <p className="receipt-reference"><code>{result.reason}</code></p>}
-      {denied && <p className="receipt-reference"><strong>0 mutation calls</strong> for the changed request</p>}
+      <div className="receipt-copy">
+        <div className="receipt-heading"><span className="receipt-icon" aria-hidden="true">{denied ? '×' : '!'}</span><strong>{denied ? 'Execution denied' : 'Denial could not be verified'}</strong></div>
+        {result.reason && <p className="receipt-reference"><code>{result.reason}</code></p>}
+        {denied && <p className="receipt-reference"><strong>0 mutation calls</strong> for the changed request</p>}
+      </div>
+      {denied && <img className="receipt-art" src="/images/locky-approval-denied.webp" alt="" width={76} height={76} />}
     </div>
   );
 }
@@ -269,9 +276,11 @@ export function RecoveryConsole() {
             <p>Investigate an incident. Approve one recovery. Then change the request.</p>
           </div>
           <div className="incident-card" aria-label="Incident status">
-            <div className="incident-top"><span className="label">Incident</span>{incident && <HealthPill state={incident.state} />}</div>
-            <h2>Synthetic service health</h2>
-            <code className="incident-ref">{incident?.incidentId ?? (pending ? 'Reading target state…' : 'State unavailable')}</code>
+            <div>
+              <h2>Synthetic service health</h2>
+              <code className="incident-ref">{incident?.incidentId ?? (pending ? 'Reading target state…' : 'State unavailable')}</code>
+            </div>
+            {incident && <HealthPill state={incident.state} />}
           </div>
         </section>
 
