@@ -160,7 +160,7 @@ Open the loopback URL and enter the operator token printed in the terminal. Sele
 
 ## Future architecture
 
-Planned work for the walkthrough includes Quick-to-Gateway MCP retrieval, a Bedrock Managed Agents session, a validated Redis Iris or AWS Context provider, and evaluation of AWS Greenlight. The verified investigation in this release uses Bedrock Converse.
+Planned work for the walkthrough includes Quick-to-Gateway MCP retrieval, a Bedrock Managed Agents (BMA) session, a validated Redis Iris or AWS Context provider, and evaluation of AWS Greenlight. The verified investigation in this release uses Bedrock Converse.
 
 ## Lessons learned
 
