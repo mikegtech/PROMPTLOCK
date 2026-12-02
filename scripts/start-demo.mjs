@@ -26,10 +26,11 @@ const env = {
 };
 if (generatedToken) console.log(`Local operator token: ${operatorToken}`);
 
-// Corepack, the pnpm JS package, and CI all supply the active pnpm path here.
 const packageManager = process.env.npm_execpath;
 if (!packageManager) throw new Error('Start the demo with pnpm dev');
-const child = spawn(process.execPath, [packageManager, '--filter', '@promptlock/web', 'dev', ...process.argv.slice(2)], {
+const args = ['--filter', '@promptlock/web', 'dev', ...process.argv.slice(2)];
+const isJavaScript = /\.(?:c|m)?js$/.test(packageManager);
+const child = spawn(isJavaScript ? process.execPath : packageManager, isJavaScript ? [packageManager, ...args] : args, {
   cwd: root, env, stdio: 'inherit',
 });
 child.on('exit', (code) => { process.exitCode = code ?? 1; });
