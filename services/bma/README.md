@@ -1,42 +1,37 @@
-# Lane B — Bedrock Managed Agents integration
+# Bedrock investigation
 
-Use the AWS-documented **`environment-python-bma` template** for AgentCore Runtime rather than copying private internals into this repository. The official tutorial generates a lifecycle server, Dockerfile, CDK, policies, and BMA SDK client. It is still a *preview*.
+`investigate.py` reads one synthetic incident with release-pinned evidence from stdin and writes one recommendation to stdout. Provider and invocation metadata come from the selected AWS API. The demo API owns fallback selection and approval.
 
-## Runnable smoke test (after provisioning)
+## Bedrock Converse
 
-This repository includes `client.py`, a **read-only BMA Gateway smoke test** derived from the documented preview SDK shape. It has not been executed against your AWS account.
+Run from the repository root with a profile authorized to invoke the model.
 
 ```bash
-cd services/bma
-uv run --project . client.py --raw
+AWS_PROFILE=showcase AWS_REGION=us-east-1 \
+  uv run --no-project --python 3.12 --with 'boto3>=1.39.0' \
+  python services/bma/investigate.py --provider converse < incident.json
 ```
 
-The client requires `BMA_RUNTIME_ARN`, `BMA_SESSION_ROLE_ARN`, and `AGENTCORE_GATEWAY_ARN` from server-side environment variables (or equivalent flags). It performs no AWS mutation and uses the session role to invoke the Gateway. If tools are not discovered, verify Gateway MCP `2025-03-26` support and IAM session-role permissions.
+Use the request shape in the [demo integration contract](../../docs/engineering/demo-contract.md) for `incident.json`. The default model is `amazon.nova-micro-v1:0`. Set `BEDROCK_MODEL_ID` to a Converse model ID or inference profile ID to override it.
 
-## Preflight
+## Bedrock Managed Agents preview
 
-1. Confirm account/region preview access and a Bedrock Managed Agents model (the AWS tutorial shows `openai.gpt-5.6-luna`; do not assume universal access).
-2. Confirm **BMA client identity**, **BMA session role**, and **AgentCore Runtime execution role** are different appropriately scoped principals, including scoped `iam:PassRole`.
-3. Deploy using the AWS template and run a minimal session first.
-4. Attach the AgentCore Gateway to the BMA session via `agent.tools=[{"type":"mcp","server_label":"portfolio_context","connector_id":"<gateway ARN>"}]`.
-5. Verify Gateway supports MCP version **`2025-03-26`**, and record actual discovered `context_search`, `runbook_resolve`, and `release_inspect` tools (visible names include target prefixes).
-6. In the agent instruction, require context lookup for `showcase-approval` / `hackathon-v1` *before* proposing the recovery. Never grant the agent production mutation credentials.
+Use an existing preview-enabled Region, an AgentCore Runtime deployed from the AWS `environment-python-bma` template, an IAM-authenticated AgentCore Gateway exposing the three demo context tools, and a scoped BMA session role. Supply their ARNs server-side through `BMA_RUNTIME_ARN`, `AGENTCORE_GATEWAY_ARN`, and `BMA_SESSION_ROLE_ARN`. Set `AWS_PROFILE` and set `AWS_REGION` to the Runtime Region. The default `BMA_MODEL_ID` is `openai.gpt-5.6-luna`. [AWS Runtime template and session setup](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-bma.html).
 
-```python
-# Fragment only; pass in the AWS official tutorial's client.beta.agents session flow.
-agent = {
-    "model": "<authorized BMA model>",
-    "instructions": (
-        "Read approved synthetic runbook context for showcase-approval release hackathon-v1 "
-        "through the AgentCore Gateway before proposing a recovery. "
-        "Do not execute AWS mutations or approve your own plan. Include provenance."
-    ),
-    "tools": [{"type": "mcp", "server_label": "portfolio_context", "connector_id": gateway_arn}],
-}
-# The official tutorial also sets `environment={type:'aws_bedrock_agentcore', ...}`
-# and passes the *session* role via `extra_body={'role_arn': role_arn}`.
+```bash
+uv run --project services/bma --python 3.12 \
+  python services/bma/investigate.py --provider bma < incident.json
 ```
 
-Reference: https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-bma.html
+BMA mode uses the integrated context service's signed Gateway client to negotiate MCP `2025-03-26` and discover the catalog under the selected AWS profile. BMA uses its session role to call the Gateway through `connector_id`. The session must finish with a recommendation and completed tool results for a runbook and a published release at the same source revision. The invocation reference is the BMA session ID. An unsuccessful investigation exits with a sanitized error on stderr.
 
-**Fallback:** if BMA cannot create a real session, use a real Bedrock Converse invocation for diagnosis, retaining the same server-side approval check. Label this accurately in the UI and submission.
+## Local tests
+
+```bash
+python3 -m unittest discover -s services/bma
+```
+
+## Related
+
+- [Release-pinned context](../context-tools/README.md)
+- [Amazon Nova Converse](https://docs.aws.amazon.com/nova/latest/userguide/using-converse-api.html)
