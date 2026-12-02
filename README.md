@@ -145,6 +145,7 @@ Quick identified the dashboard's evidence limits and asked for the runbook text 
 - The server owns authorization. It verifies the operator, signature, expiry, and exact canonical operation, and SQLite makes approval consumption atomic and single-use.
 - The live execution path checks the disposable table tags and constrains recovery to one synthetic item. Authorization failures stop before the write adapter.
 - The showcase uses a loopback UI, a local operator token, and synthetic data. The offline rehearsal labels its simulated recovery.
+- Keep custom approval databases outside the web app's public assets (`apps/web/public`).
 
 [Approval invariants](knowledge/security/approval-invariants.md)
 
