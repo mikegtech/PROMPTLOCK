@@ -20,7 +20,7 @@ An AI agent that can operate infrastructure needs a hard boundary between a reco
 
 ### Step 1 — AI investigation
 
-Amazon Bedrock analyzes the synthetic degraded-state evidence and the release-approved runbook. Amazon Nova Micro proposes a single recovery action, which the application displays with its source and target.
+Amazon Bedrock analyzes the synthetic degraded-state evidence and the release-approved runbook. Amazon Nova Micro proposes a recovery action. The application shows the runbook provenance and the server-defined target.
 
 ![PROMPTLOCK investigation showing the pinned runbook and Bedrock recovery recommendation](docs/screenshots/01-investigation.png)
 
@@ -43,7 +43,7 @@ The demonstration changes the approved item key. The server returns `APPROVAL_IN
 1. **Detect the incident.** The application reports a degraded state.
 2. **Retrieve approved context.** Scope knowledge and runbook retrieval to the application, release, and approved source revision.
 3. **Investigate with Amazon Bedrock.** Analyze the evidence and propose a typed recovery action.
-4. **Validate the proposal.** The application checks the action, resource, and parameters against the supported demo scope.
+4. **Validate the proposal.** The server checks that the recommended action is allowed for the observed state. It supplies the configured target and parameters for the operator's review.
 5. **Get human authorization.** An authenticated operator reviews and approves the exact operation.
 6. **Bind the approval.** The server issues a five-minute, single-use authorization cryptographically bound to the incident and operation.
 7. **Execute under control.** The server verifies the approval and atomically claims it before attempting the AWS write.
@@ -72,9 +72,9 @@ flowchart TB
     subgraph enforcement["Human approval and deterministic enforcement"]
         validation["Action validation"] --> approval["Human approval"] --> verifier{"Authorization verified?"}
         verifier -->|Authorized| execute["Execute DynamoDB update"]
-        execute --> verify["Verify AWS state"] --> evidence["Record recovery evidence"]
+        execute --> verify["Verify AWS state"] --> evidence["Display recovery receipt"]
         verifier -->|Unauthorized| reject["Reject request"]
-        reject --> noMutation["No AWS mutation"] --> denial["Record denial"]
+        reject --> noMutation["No AWS mutation"] --> denial["Display denial receipt"]
     end
 
     operator --> incident
@@ -143,7 +143,7 @@ Quick identified the dashboard's evidence limits and asked for the runbook text 
 ## Security guarantees and limitations
 
 - The server owns authorization. It verifies the operator, signature, expiry, and exact canonical operation, and SQLite makes approval consumption atomic and single-use.
-- The live execution path checks the disposable table tags and constrains recovery to one synthetic item. Authorization failures stop before the write adapter.
+- The live execution path checks the disposable table tags and constrains recovery to one synthetic item. Authorization failures stop before an AWS mutation.
 - The showcase uses a loopback UI, a local operator token, and synthetic data. The offline rehearsal labels its simulated recovery.
 - Keep custom approval databases outside the web app's public assets (`apps/web/public`).
 
@@ -157,7 +157,7 @@ From this checkout with Node.js 24 and pnpm 12.25.1, start the local rehearsal.
 pnpm install --frozen-lockfile && pnpm dev
 ```
 
-Open the loopback URL and enter the operator token printed in the terminal. Select **Investigate**, review and approve the action, then run recovery and the tamper test. [Live AWS setup and validation](CONTRIBUTING.md)
+Open the loopback URL and select **Investigate incident**. In **Exact-action approval**, enter the operator token printed in the terminal and select **Approve exact action**. Select **Execute approved recovery**, then **Change target** and **Submit changed request** to see the denial. [Live AWS setup and validation](CONTRIBUTING.md)
 
 ## Future architecture
 
