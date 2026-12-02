@@ -71,29 +71,47 @@ code { font-family: var(--mono); overflow-wrap: anywhere; }
 .environment > span { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--lime); }
 
 main.frame { padding-bottom: 42px; }
-.hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 0.42fr); gap: 30px; align-items: end; padding-block: 45px 35px; }
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 16px;
+  min-height: 248px;
+  align-content: center;
+  margin-block: 17px 14px;
+  padding: 22px 28px;
+  border: 1px solid #30404d;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a121c;
+}
 .hero::before {
   content: '';
   position: absolute;
-  inset: 0 -12px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: repeating-linear-gradient(90deg, #48584666 0 1px, transparent 1px 26px),
-    repeating-linear-gradient(0deg, #48584666 0 1px, transparent 1px 26px);
-  mask-image: radial-gradient(ellipse at 82% 37%, #000 0%, transparent 58%);
+  background: linear-gradient(90deg, #0a121c 8%, #0a121c 36%, #0a121cca 50%, transparent 75%),
+    url('/images/locky-hero.webp') right 53% / auto 143% no-repeat;
 }
-.hero h1 { font-size: clamp(2.4rem, 5.1vw, 4.15rem); font-weight: 630; letter-spacing: -0.067em; line-height: 1.01; }
+.hero-copy { max-width: 760px; }
+.hero h1 { font-size: clamp(2.3rem, 4.5vw, 3.7rem); font-weight: 630; letter-spacing: -0.067em; line-height: 1.01; }
 .hero em { color: var(--lime); font-style: normal; }
-.hero-copy p { margin-top: 18px; color: var(--muted); font-size: clamp(0.94rem, 1.5vw, 1.08rem); line-height: 1.5; }
+.hero-copy p { margin-top: 12px; color: #c1cbd4; font-size: clamp(0.94rem, 1.5vw, 1.08rem); line-height: 1.5; }
 .incident-card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-  padding: 17px 20px;
-  box-shadow: 0 8px 26px #06090745;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  width: min(100%, 355px);
+  border: 1px solid #394956;
+  border-radius: 8px;
+  background: #131d28;
+  padding: 8px 12px;
 }
-.incident-top, .panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.incident-card h2 { margin: 9px 0 3px; font-size: 1.2rem; font-weight: 550; letter-spacing: -0.024em; }
+.incident-card h2 { font-size: 0.95rem; font-weight: 580; letter-spacing: -0.015em; }
+.panel-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .incident-ref { color: var(--muted); font-size: 0.73rem; }
 .health {
   display: inline-flex;
@@ -185,11 +203,11 @@ main[data-stage=denial] .workflow li[aria-current=step] i { box-shadow: inset 0 
 .token-field input { width: 100%; min-height: 38px; border: 1px solid #52614f; border-radius: 6px; padding: 7px 10px; background: var(--inset); color: var(--text); }
 
 .scope { display: grid; gap: 6px; }
-.scope > div, .evidence-source { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 9px; }
+.scope > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 9px; }
 .scope dt { color: var(--muted); font-size: 0.81rem; }
 .scope dd { font: 0.73rem/1.5 var(--mono); overflow-wrap: anywhere; }
 .scope + .muted { margin-top: 12px; }
-.evidence-source { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); font-size: 0.82rem; }
+.evidence-source { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .artifacts { display: grid; gap: 6px; margin-top: 10px; }
 .artifact { border: 1px solid var(--line); border-radius: 6px; background: var(--inset); }
 .artifact summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 7px 9px; cursor: pointer; list-style: none; }
@@ -205,6 +223,9 @@ main[data-stage=denial] .workflow li[aria-current=step] i { box-shadow: inset 0 
 .recovery-receipt, .denial-receipt, .warning-receipt, .transport-error { border: 1px solid; border-radius: 7px; padding: 10px 11px; }
 .recovery-receipt { border-color: #56734e; color: var(--green); background: #1d2a1b; }
 .denial-receipt { border-color: #965e55; color: var(--red); background: #392421; }
+.recovery-receipt, .denial-receipt { display: flex; justify-content: space-between; gap: 9px; align-items: center; }
+.receipt-copy { min-width: 0; }
+.receipt-art { flex: none; width: clamp(52px, 6vw, 76px); height: auto; border: 1px solid currentColor; border-radius: 6px; }
 .warning-receipt { margin-top: 13px; border-color: #9a7955; color: var(--amber); background: #362c20; }
 .warning-receipt p, .transport-error p { margin-top: 5px; color: var(--text); font-size: 0.84rem; line-height: 1.5; overflow-wrap: anywhere; }
 .warning-receipt .button, .transport-error .button { margin-top: 10px; }
@@ -223,8 +244,8 @@ main[data-stage=denial] .workflow li[aria-current=step] i { box-shadow: inset 0 
 
 @media (max-width: 850px) {
   .frame { width: min(1200px, calc(100% - 40px)); }
-  .hero { grid-template-columns: minmax(0, 1fr) minmax(210px, 0.42fr); gap: 18px; }
-  .hero h1 { font-size: clamp(2.3rem, 5.7vw, 3.4rem); }
+  .hero { min-height: 230px; }
+  .hero::before { background-image: linear-gradient(90deg, #0a121c 13%, #0a121cee 38%, #0a121c35 94%), url('/images/locky-hero.webp'); }
   .dashboard { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
 }
 
@@ -232,11 +253,14 @@ main[data-stage=denial] .workflow li[aria-current=step] i { box-shadow: inset 0 
   .frame { width: calc(100% - 30px); }
   .header-layout { min-height: 58px; }
   .environment { text-align: right; font-size: 0.62rem; }
-  .hero { grid-template-columns: 1fr; padding-block: 27px 19px; }
-  .hero h1 { font-size: clamp(2rem, 7.6vw, 3.2rem); }
-  .hero-copy p { margin-top: 12px; }
-  .incident-card { padding: 12px 14px; }
-  .incident-card h2 { font-size: 1.03rem; margin-top: 6px; }
+  .hero { padding: 17px 14px; margin-block: 12px; }
+  .hero::before {
+    background-image: linear-gradient(90deg, #0a121ce8, #0a121c7d), url('/images/locky-hero.webp');
+    background-position: 0 0, right 51%;
+    background-size: 100% 100%, auto 104%;
+  }
+  .hero h1 { font-size: clamp(2rem, 7.4vw, 3rem); }
+  .incident-card { width: 100%; }
   .workflow { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 12px; }
   .workflow li { min-height: 38px; font-size: 0.74rem; }
   .workflow li:nth-child(4) { border-left: 0; }
