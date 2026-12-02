@@ -1,0 +1,14 @@
+schemaVersion: '1.0'
+servers:
+  agentcore-context:
+    requiredFor: [managed-agent]
+    interface: aws-bedrock-agentcore-gateway
+    transport: mcp
+    mcpVersionRequiredByBMA: '2025-03-26'
+    gatewayArnEnv: AGENTCORE_GATEWAY_ARN
+    tools: [context_search, runbook_resolve, release_inspect]
+    writeAccess: false
+    notes: Actual tool names are prefixed by the Gateway target name.
+  github:
+    requiredFor: [integration-engineer]
+    permissions: [contents:read, pull_requests:write]

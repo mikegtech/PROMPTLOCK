@@ -1,0 +1,21 @@
+{
+  "profile_id": "promptlock-security",
+  "profile_class": "implementer",
+  "profile_version": 1,
+  "prompt_path": ".ai/prompts/parallel-build-coordinator.md",
+  "knowledge_sets": [
+    "security",
+    "core"
+  ],
+  "scope": [
+    "packages/approval-binding/**",
+    "services/recovery/**",
+    "tests/**"
+  ],
+  "required_mcp": [
+    "github"
+  ],
+  "protected": [
+    ".ai/policies/**"
+  ]
+}

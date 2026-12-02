@@ -1,0 +1,5 @@
+id: security
+includeSets:
+  - core
+include:
+  - knowledge/security/approval-invariants.md

@@ -1,0 +1,20 @@
+{
+  "profile_id": "promptlock-ui",
+  "profile_class": "implementer",
+  "profile_version": 1,
+  "prompt_path": ".ai/prompts/parallel-build-coordinator.md",
+  "knowledge_sets": [
+    "presentation",
+    "core"
+  ],
+  "scope": [
+    "apps/web/**",
+    "apps/quick/**"
+  ],
+  "required_mcp": [
+    "github"
+  ],
+  "protected": [
+    "packages/approval-binding/**"
+  ]
+}

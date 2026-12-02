@@ -1,0 +1,19 @@
+{
+  "profile_id": "promptlock-context",
+  "profile_class": "implementer",
+  "profile_version": 1,
+  "prompt_path": ".ai/prompts/parallel-build-coordinator.md",
+  "knowledge_sets": [
+    "core"
+  ],
+  "scope": [
+    "services/context-tools/**",
+    "packages/context-contracts/**"
+  ],
+  "required_mcp": [
+    "aws-agentcore"
+  ],
+  "protected": [
+    "packages/approval-binding/**"
+  ]
+}

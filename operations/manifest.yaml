@@ -1,0 +1,10 @@
+schemaVersion: '1.0'
+repositoryId: promptlock-bedrock
+applicationId: showcase-approval
+tenantId: synthetic-hackathon
+environments:
+  development:
+    branch: main
+  production:
+    branch: deploy
+securityClassification: public-synthetic-only

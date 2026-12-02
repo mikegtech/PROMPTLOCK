@@ -1,0 +1,20 @@
+schemaVersion: '1.0'
+include:
+  - knowledge/**/*.md
+  - runbooks/**/*.md
+  - .agents/skills/**/SKILL.md
+resolve:
+  knowledgeSets: .ai/knowledge-sets/
+  profiles: .ai/profiles/
+exclude:
+  - .ai/tasks/**
+  - .ai/scratchpads/**
+  - .ai/runs/**
+  - .ai/policies/**
+  - docs/**
+publication:
+  development: main
+  production: deploy
+  requireSourceRevision: true
+  requireReleaseId: true
+  denyRestrictedClassification: true

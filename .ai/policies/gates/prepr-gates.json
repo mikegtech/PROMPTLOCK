@@ -1,0 +1,22 @@
+{
+  "policy_id": "promptlock-prepr-gates",
+  "version": 1,
+  "gates": [
+    {
+      "id": "offline_contract_tests",
+      "required": true,
+      "executable": "node",
+      "args": [
+        "--experimental-strip-types",
+        "--test",
+        "tests/*.test.mjs"
+      ],
+      "note": "CI must use explicit non-shell glob expansion or direct test file enumeration."
+    },
+    {
+      "id": "security_negative_tests",
+      "required": true,
+      "engine_function": "run_security_negative_tests"
+    }
+  ]
+}

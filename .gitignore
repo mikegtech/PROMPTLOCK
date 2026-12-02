@@ -1,0 +1,15 @@
+node_modules/
+.dist/
+dist/
+.output/
+.tanstack/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+playwright-report/
+.ai/tasks/
+.ai/scratchpads/
+.ai/runs/
+.DS_Store

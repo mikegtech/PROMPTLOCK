@@ -1,0 +1,67 @@
+{
+  "inlinePayload": [
+    {
+      "name": "context_search",
+      "description": "Read approved, release-pinned synthetic application context. No writes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string"
+          },
+          "releaseId": {
+            "type": "string"
+          },
+          "search": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appId",
+          "releaseId"
+        ]
+      }
+    },
+    {
+      "name": "runbook_resolve",
+      "description": "Resolve approved runbook for an application/release. No writes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string"
+          },
+          "releaseId": {
+            "type": "string"
+          },
+          "search": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appId",
+          "releaseId"
+        ]
+      }
+    },
+    {
+      "name": "release_inspect",
+      "description": "Inspect synthetic approved release marker. No writes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string"
+          },
+          "releaseId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appId",
+          "releaseId"
+        ]
+      }
+    }
+  ]
+}

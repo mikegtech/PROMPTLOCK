@@ -1,0 +1,9 @@
+{
+  "name": "@promptlock/context-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@promptlock/context-contracts": "workspace:*"
+  }
+}

@@ -1,0 +1,6 @@
+releaseId: hackathon-v1
+applicationId: showcase-approval
+approved: false
+sourceRevision: demo-fixture-001
+contextProvider: synthetic-fixture
+note: Synthetic scaffold record. Do not represent as a verified deployed release.

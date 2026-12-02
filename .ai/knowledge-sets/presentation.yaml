@@ -1,0 +1,5 @@
+id: presentation
+includeSets:
+  - core
+include:
+  - docs/product/demo-story.md

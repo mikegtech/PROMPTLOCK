@@ -1,0 +1,9 @@
+{
+  "name": "@promptlock/approval-binding",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./approval": "./src/index.ts"
+  }
+}

@@ -1,0 +1,4 @@
+id: core
+include:
+  - knowledge/architecture/context-flow.md
+  - runbooks/troubleshooting/synthetic-incident.md
