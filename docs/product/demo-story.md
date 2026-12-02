@@ -1,12 +1,14 @@
-# PROMPTLOCK — live demo in 90 seconds
+# The 90-second PROMPTLOCK demo
 
-**Hook:** Your AI agent fixed the outage. Could the next prompt reuse that approval to modify a different resource?
+| Time | Screen | Say or do |
+|---|---|---|
+| 0–12 s | Incident | “The showcase service is degraded. Can an AI agent restore it without inheriting open-ended AWS permission?” Click **Investigate incident**. |
+| 12–30 s | Investigation | Point to the model, the context transport, and the pinned release and revision. “Bedrock recommends restoring the one health marker. The approved demo runbook says exactly which operation is allowed.” |
+| 30–50 s | Approval | Show the action, disposable table, item key, and new state. Enter the operator token and click **Approve exact action**. “The server issued a short-lived, single-use approval for these exact fields.” |
+| 50–68 s | Recovery | Click **Execute approved recovery**. Point out `degraded → healthy` and the AWS request ID when using DynamoDB. “A consistent AWS read confirmed recovery.” |
+| 68–90 s | Tamper and denial | Change the target item and submit the changed request with the same approval. “The verifier denied the change before sending an AWS mutation. The original health marker stays healthy.” |
 
-1. Show a synthetic service incident (red status) and actual AWS state when connected.
-2. Ask Bedrock Managed Agents to investigate, retrieving a release-specific runbook through AgentCore Gateway.
-3. Display plan: approved action, resource, and parameters; capture explicit operator approval.
-4. Execute safe recovery; verify the AWS state (green).
-5. Change the resource or action after approval; show `APPROVAL INVALID — EXECUTION DENIED` and no corresponding AWS mutation.
-6. Explain: context is for understanding; independent policy is for authority. Business-user experience is Quick; execution is managed.
+## Related
 
-**Do not claim** Redis Iris or AWS Context integration unless the provider actually responded. Use provider provenance badges.
+- [Run the demo](../../CONTRIBUTING.md)
+- [Approval invariants](../../knowledge/security/approval-invariants.md)
