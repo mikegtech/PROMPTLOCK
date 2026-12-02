@@ -18,5 +18,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:scaffold
       - run: pnpm test
+      - run: python3 -m unittest discover -s services/bma
       - run: pnpm typecheck
       - run: pnpm build
+      - run: pnpm --filter @promptlock/web typecheck

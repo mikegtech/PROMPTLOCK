@@ -1,101 +1,38 @@
 # PROMPTLOCK
-### When the prompt changes, the permission dies.
 
-> **AWS re:Invent 2026 attendee hackathon — engineering starter, not a deployed application.**
->
-> A business user asks an AI agent to diagnose an incident and proposes recovery. The operator approves exactly one action against exactly one target. A changed request is rejected before execution.
+**When the prompt changes, the permission dies.**
 
-## What makes the demo different
+PROMPTLOCK investigates a synthetic AWS incident, shows the operator exactly what the agent recommends, and binds approval to one action on one resource. Changing the item key makes the same approval unusable for the changed request.
 
-- **Real managed agent**: Amazon Bedrock Managed Agents (BMA, preview), with a planned AgentCore Runtime execution environment.
-- **Grounded context**: release-pinned `knowledge/`, `runbooks/` and `.ai/knowledge-sets/` presented through Amazon Bedrock AgentCore Gateway (MCP). Redis Iris / AWS Context are replaceable retrieval providers; the local fixture is a demo fallback.
-- **Independent approval**: the model proposes; server-side deterministic code checks the allowlist and exact operator approval.
-- **Business-friendly entry**: Amazon Quick via an MCP integration if configured; otherwise a TanStack Start interface.
-- **Portable delivery**: parallel engineering lanes, independent Git branches, and a single integration owner.
+![PROMPTLOCK verifies a DynamoDB recovery and denies an altered request](docs/screenshots/03-denial.png)
 
-## The demonstration
+[Investigation](docs/screenshots/01-investigation.png) · [Verified recovery](docs/screenshots/02-recovery.png) · [Tamper denial](docs/screenshots/03-denial.png)
 
-| Moment | What judges see | Required evidence |
-|---|---|---|
-| Incident | Red state on synthetic application | Disposable AWS resource or clearly labeled simulation |
-| Investigate | A real BMA or Bedrock model response | Session ID / model invocation response |
-| Ground | Approved, versioned troubleshooting context | `appId`, `releaseId`, `sourceRevision` on each result |
-| Approve | Exact resource + action + parameters | Signed approval bound to immutable plan |
-| Recover | Safe operation changes demo state | AWS read-after-write or equivalent evidence |
-| Tamper | Changed request is rejected | No unauthorized write, denied before SDK call |
+## Try it
 
-## High-level architecture
-
-```mermaid
-flowchart LR
-   U[Business operator] --> Q[Amazon Quick / TanStack Start]
-   Q --> B[BMA investigation session]
-   B --> G[AgentCore Gateway - MCP]
-   G --> CT[Context tools - Lambda]
-   CT --> PA[Approved context provider]
-   PA --> R[Redis Iris / AWS Context / fixture]
-   B --> P[Proposed recovery plan]
-   P --> V[Independent approval verifier]
-   V -->|Exact approval, allowlisted action| S[Disposable AWS showcase resource]
-   V -->|Tampered or expired| D[DENY - no mutation]
-```
-
-## Repository contract v1.6.1
-
-This repo follows the organization's agent-aware convention: root `knowledge/`, root `runbooks/`, `.ai/profiles/`, `.ai/knowledge-sets/`, `.ai/prompts/`, `.ai/policies/`, `.ai/mcp/requirements.yaml`, `.agents/skills/`, and `operations/` for publication. The local `.ai/tasks/`, `.ai/scratchpads/`, and `.ai/runs/` directories are ignored. No `.ai/capabilities/` or `.ai/integrations/` is required.
-
-**All published context is a projection of approved artifacts, not a permission source.** Assignment, IAM, gateway policies, and release approvals remain independently enforced.
-
-## Parallel development
-
-See [`docs/engineering/parallel-lanes.md`](docs/engineering/parallel-lanes.md) and [the coordinator assignment](.ai/prompts/parallel-build-coordinator.md).
-
-- Lane A — Quick UX / TanStack Start backup, `apps/web/` and `apps/quick/`.
-- Lane B — BMA session and AgentCore Runtime, `services/bma/`.
-- Lane C — read-only context Lambda / Gateway binding, `services/context-tools/` and `packages/context-contracts/`.
-- Lane D — exact approval contract, security tests and recovery adapter, `packages/approval-binding/` and `services/recovery/`.
-
-All agents use independent worktrees. The integration owner owns `main`, shared contracts, and the final hackathon submission. The four lanes should not simultaneously edit `main`.
-
-## Provider/fallback matrix
-
-| Need | Preferred | Fallback | Never changes |
-|---|---|---|---|
-| User interface | Amazon Quick + MCP | TanStack Start | Approval binding and results |
-| Investigation | Bedrock Managed Agents | Bedrock Converse | Deterministic allow/deny |
-| Context | AgentCore Gateway to approved provider | Pinned, sanitized Git fixture | App/release scoping |
-| Execution | Safe AWS demo target | Labeled no-mutation simulation | Failed approval NEVER executes |
-
-**Fail closed for any privileged operation.** A missing context system may trigger a read-only fixture; it cannot cause approval bypass. BMA preview errors do not grant additional permissions to the fallback.
-
-## Status at handoff
-
-This starter includes repository conventions, typed contracts, synthetic context, tool schemas, a pure TypeScript approval implementation, offline tests, and integration documentation. It is **not** a built TanStack Start UI, deployed Lambda, connected Quick workspace, deployed BMA Runtime, or functioning Redis Iris integration. Those are the four engineering workstreams.
-
-## Local validation (no AWS credentials)
+From this checkout with Node 24 and pnpm 12:
 
 ```bash
-node --experimental-strip-types --test tests/*.test.mjs
+pnpm install --frozen-lockfile && pnpm dev
 ```
 
-For actual application setup, generate `apps/web` using the current [TanStack Start CLI](https://tanstack.com/start/latest/docs/framework/react/getting-started) with pnpm and **no ESLint**. Maintain pnpm 12 and TypeScript 7, and commit the generated lockfile. The packages below are TypeScript-only; no network installation was performed while preparing this archive.
+Open the displayed local URL and use the operator token printed in the terminal. The default rehearsal uses a labeled local simulation. The [showcase setup](CONTRIBUTING.md) connects the same workflow to Bedrock, Gateway, and the disposable DynamoDB row.
 
-## Live prerequisites
+## Verified showcase
 
-- Verify BMA preview access and a supported Bedrock model in the chosen Region.
-- Use an existing authorized showcase AWS account and an isolated incident resource.
-- Configure distinct BMA client, session, and Runtime roles; restrict `iam:PassRole`.
-- Configure a gateway with MCP **2025-03-26** compatibility for the BMA preview, and confirm the three read-only tools are discoverable.
-- For Quick, enable a permitted AWS Agent Registry / MCP integration as documented, **not** a presumed native Quick-to-BMA ACP bridge.
-- Use a public GitHub repository containing no private customer data or showcase secrets.
+The live AWS run used `us-east-1`.
 
-## References
+| Capability | Status | Verified behavior |
+|---|---|---|
+| Amazon Bedrock inference | **LIVE · BMA fallback** | The Converse API invoked Amazon Nova Micro (`amazon.nova-micro-v1:0`) and returned a structured recovery recommendation. |
+| AgentCore Gateway + AWS Lambda | **LIVE** | An IAM-authenticated MCP `2025-03-26` Gateway served three read-only tools. The backing dataset is the public synthetic fixture pinned to `hackathon-v1` / `demo-fixture-001`. Wrong applications and releases were denied. |
+| Amazon DynamoDB recovery | **LIVE** | One conditional `UpdateItem` changed the exact health marker from `degraded` to `healthy`. A consistent read confirmed the result. |
+| Exact-action approval | **LIVE** | An authenticated operator issued a five-minute HMAC-bound ticket. SQLite atomically consumed it before the AWS write. Altered requests and replays were denied. |
+| Amazon Quick | **NOT IMPLEMENTED** | No Quick subscription was found in the checked Regions. TanStack Start served the complete workflow. |
+| Amazon Bedrock Managed Agents | **NOT IMPLEMENTED LIVE** | The preview API reported that BMA was unavailable to the account. A preview client is in the repo. The live recommendation came from Converse. |
 
-- [BMA on AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-bma.html)
-- [BMA preview](https://docs.aws.amazon.com/bedrock/latest/userguide/bedrock-managed-agents-openai.html)
-- [AgentCore Gateway Lambda targets](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-add-target-lambda.html)
-- [Amazon Quick + Agent Registry](https://aws.amazon.com/about-aws/whats-new/2026/08/aws-agent-registry-agents-mcp-servers-quick/)
+## How the approval works
 
-## Hackathon disclosure
+The Gateway retrieves scoped evidence and the model recommends a typed action. The server builds the executable plan from the configured disposable resource. The approval verifier checks the operator token, exact incident, action, resource, and arguments. It verifies the signature, checks expiry, and claims the approval once before calling the write adapter. In the live run, a changed item key returned `APPROVAL_INVALID` with zero mutation calls. An independent AWS read confirmed the changed item was absent.
 
-Only claim integrations and behaviors for which there is working evidence. Confirm organizer rules on prebuilt scaffolds and reused infrastructure. Complete the implementation and submission within the permitted contest window.
+[90-second walkthrough](docs/product/demo-story.md) · [Live verification](docs/engineering/showcase-evidence.md) · [Builder Center project text](docs/product/builder-center.md) · [Documentation](docs/README.md)
