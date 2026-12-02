@@ -8,6 +8,10 @@ PROMPTLOCK investigates a synthetic AWS incident, shows the operator exactly wha
 
 [Investigation](docs/screenshots/01-investigation.png) · [Verified recovery](docs/screenshots/02-recovery.png) · [Tamper denial](docs/screenshots/03-denial.png)
 
+## Locky concept trailer
+
+[Watch the 15-second Locky concept trailer](docs/media/promptlock-locky-trailer.mp4). Gemini generated this promotional animation. The screenshots above document the real AWS demonstration.
+
 ## Try it
 
 From this checkout with Node 24 and pnpm 12:
