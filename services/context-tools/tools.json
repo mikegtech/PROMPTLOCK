@@ -2,7 +2,7 @@
   "inlinePayload": [
     {
       "name": "context_search",
-      "description": "Read approved, release-pinned synthetic application context. No writes.",
+      "description": "Read public synthetic context for application showcase-approval and release hackathon-v1.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -24,7 +24,7 @@
     },
     {
       "name": "runbook_resolve",
-      "description": "Resolve approved runbook for an application/release. No writes.",
+      "description": "Read the pinned synthetic incident runbook for application showcase-approval and release hackathon-v1.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -46,7 +46,7 @@
     },
     {
       "name": "release_inspect",
-      "description": "Inspect synthetic approved release marker. No writes.",
+      "description": "Read provenance for the public-synthetic hackathon-v1 release fixture.",
       "inputSchema": {
         "type": "object",
         "properties": {

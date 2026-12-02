@@ -1,0 +1,21 @@
+{
+  "appId": "showcase-approval",
+  "releaseId": "hackathon-v1",
+  "sourceRevision": "demo-fixture-001",
+  "sourceCommit": "4a6d8abed19e2fdeef85243141313f4f3bc0c0df",
+  "provider": "synthetic-fixture",
+  "artifacts": [
+    {
+      "id": "incident-triage",
+      "kind": "runbook",
+      "path": "runbooks/troubleshooting/synthetic-incident.md",
+      "content": "# Synthetic incident triage (approved-for-demo)\n\n1. Identify the approved synthetic application `showcase-approval` and release `hackathon-v1`.\n2. Retrieve current release-approved context (`context_search` and `runbook_resolve`). Capture source revision.\n3. Read the disposable demo resource state and sanitized evidence.\n4. Ask BMA/Bedrock to recommend a typed allowlisted action. Never treat model output as authorization.\n5. Request separate operator approval of the exact plan.\n6. On execution, verify approved signature/expiry/nonce and atomically consume nonce before mutation.\n7. Read the actual AWS result and record evidence without secrets.\n8. Demonstrate tampering by modifying target/action and verifying the mutation API was never invoked.\n"
+    },
+    {
+      "id": "context-flow",
+      "kind": "knowledge",
+      "path": "knowledge/architecture/context-flow.md",
+      "content": "# Context architecture — current hackathon contract\n\nThe agent never talks directly to Redis Iris or AWS Context; it calls read-only context tools on AgentCore Gateway. The gateway targets Lambda or an MCP context integration service. `operations/ingestion.yaml` selects the knowledge and runbook artifacts; `deploy` publication must correspond to the approved release. Context results must contain application ID, release ID, source revision, and classification. Profiles select knowledge sets; selection never grants permission.\n\nFallback for public synthetic demo only: a pinned fixture held by the context Lambda, activated by `PROMPTLOCK_CONTEXT_MODE=demo`. This is explicitly **not** evidence of Redis Iris or AWS Context integration.\n"
+    }
+  ]
+}

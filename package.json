@@ -8,15 +8,16 @@
     "node": ">=24"
   },
   "scripts": {
-    "test:offline": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:offline": "node --experimental-strip-types --test \"tests/*.test.mjs\" \"services/context-tools/*.test.mjs\"",
     "check:scaffold": "node scripts/check-scaffold.mjs",
     "test": "pnpm test:offline",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "dev": "pnpm --filter @promptlock/web dev",
+    "dev": "node --env-file-if-exists=.env scripts/start-demo.mjs",
     "build": "pnpm --filter @promptlock/web build"
   },
   "devDependencies": {
     "typescript": "7.0.2",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "@types/node": "^24.0.0"
   }
 }

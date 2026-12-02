@@ -1,7 +1,14 @@
-# Lane A — TanStack Start fallback interface
+# PROMPTLOCK recovery console
 
-Owner: the UI engineering lane. Create an actual TanStack Start app here using the **official** CLI, selecting pnpm and disabling ESLint. Do not replace the repository's existing `.ai`, `knowledge`, `runbooks`, or `operations` directories.
+The TanStack Start console runs the six-step incident demonstration through the coordinator's server API. It shows the current execution mode, the investigation provider, the release context, the exact approved action, and the result of submitting a changed request.
 
-Implement four visible states: INCIDENT DETECTED → APPROVAL REQUIRED → RECOVERY VERIFIED → APPROVAL INVALID. A simple polished dashboard is sufficient. Bedrock and AWS calls must remain server-side. Present **synthetic** incidents until a safe, disposable resource is actually connected.
+## Run the console
 
-If Amazon Quick is ready, this interface is the backup. Keep the same exact plan and approval schemas in both entry points.
+See the repository's [demo](../../README.md) for setup. The app listens on `http://127.0.0.1:3000` in development and preview. Enter the server-configured demo operator token when reviewing the exact plan. It is held in memory until the changed request is checked or the page is closed.
+
+The official TanStack CLI generated the blank React/Vite scaffold with pnpm and without ESLint. Start's server route delegates GET and POST to `integration/demo-api.ts` using the shared browser contract. The app receives the exact plan's display target and digest from the server, while the server owns authorization and execution.
+
+## Related
+
+- [Demo integration contract](../../docs/engineering/demo-contract.md)
+- [Quick integration](../quick/README.md)
