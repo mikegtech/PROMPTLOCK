@@ -13,3 +13,6 @@ playwright-report/
 .ai/scratchpads/
 .ai/runs/
 .DS_Store
+.promptlock/
+__pycache__/
+.venv/
