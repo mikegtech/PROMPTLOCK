@@ -18,6 +18,7 @@ export interface Incident {
   state: Health;
   mode: ExecutionMode;
   target: string;
+  investigationRequiresAuth: boolean;
 }
 
 export interface Evidence {

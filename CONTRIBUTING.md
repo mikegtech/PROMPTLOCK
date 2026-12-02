@@ -18,7 +18,7 @@ The live target is one on-demand DynamoDB table with string key `pk`, the `incid
 
 In an ignored `.env` or server environment, use `AWS_PROFILE=showcase`, `AWS_REGION=us-east-1`, `PROMPTLOCK_MODEL_MODE=converse`, and the exact `PROMPTLOCK_TARGET_ARN` for the checked table. Set `AGENTCORE_GATEWAY_URL` to the verified IAM-authenticated Gateway endpoint to retrieve synthetic context through AWS. The [context tools guide](services/context-tools/README.md) describes the Lambda and signed MCP verification. The [BMA guide](services/bma/README.md) covers the preview Runtime and separate session role.
 
-Launch `pnpm dev` and follow the [90-second script](docs/product/demo-story.md). For a second live rehearsal, first use `.venv/bin/python operations/showcase-state.py --reset` from the authenticated operator terminal. This explicitly re-arms just the tagged synthetic row for the demo.
+Launch `pnpm dev`, enter the operator token to investigate with live AWS providers, and follow the [90-second script](docs/product/demo-story.md). For a second live rehearsal, first use `.venv/bin/python operations/showcase-state.py --reset` from the authenticated operator terminal. This explicitly re-arms just the tagged synthetic row for the demo.
 
 In live use, keep `PROMPTLOCK_OPERATOR_TOKEN` separate from `PROMPTLOCK_APPROVAL_SECRET`. The demo server binds to loopback. Keep both values, the AWS resource ARN, and the Gateway URL in server-side configuration.
 

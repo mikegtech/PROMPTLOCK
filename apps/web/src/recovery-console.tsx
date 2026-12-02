@@ -203,7 +203,10 @@ export function RecoveryConsole() {
   async function investigate() {
     if (!incident) return;
     await perform('investigate', async () => {
-      setInvestigation(await demoRequest<Investigation>('investigate', { body: { incidentId: incident.incidentId } }));
+      setInvestigation(await demoRequest<Investigation>('investigate', {
+        body: { incidentId: incident.incidentId },
+        token: incident.investigationRequiresAuth ? token.trim() : undefined,
+      }));
     });
   }
 
@@ -301,9 +304,18 @@ export function RecoveryConsole() {
             {!investigation && (
               <Panel title="Investigate the incident">
                 <p className="body-copy">Read the release runbook and recommend a recovery for this service.</p>
-                <button type="button" className="button" disabled={pending !== null || !incident} onClick={() => void investigate()}>
-                  {pending === 'investigate' ? 'Investigating…' : 'Investigate incident'} <span aria-hidden="true">↗</span>
-                </button>
+                <form className={incident?.investigationRequiresAuth ? 'approval-form' : undefined} onSubmit={(event) => {
+                  event.preventDefault();
+                  void investigate();
+                }}>
+                  {incident?.investigationRequiresAuth && <div className="token-field">
+                    <label htmlFor="investigation-token">Operator token</label>
+                    <input id="investigation-token" type="password" value={token} onChange={(event) => setToken(event.target.value)} autoComplete="off" spellCheck={false} required />
+                  </div>}
+                  <button type="submit" className="button" disabled={pending !== null || !incident || (incident.investigationRequiresAuth && !token.trim())}>
+                    {pending === 'investigate' ? 'Investigating…' : 'Investigate incident'} <span aria-hidden="true">↗</span>
+                  </button>
+                </form>
               </Panel>
             )}
 

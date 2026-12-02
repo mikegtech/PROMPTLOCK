@@ -150,6 +150,32 @@ function parsePlan(value: unknown, active: ReturnType<typeof service>): Recovery
   };
 }
 
+function investigationRequiresAuth() {
+  return Boolean(process.env.AGENTCORE_GATEWAY_URL) || ['bma', 'converse'].includes(process.env.PROMPTLOCK_MODEL_MODE ?? '');
+}
+
+async function readBody(request: Request): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = '';
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) return text + decoder.decode();
+      size += value.byteLength;
+      if (size > 8_192) {
+        void reader.cancel().catch(() => {});
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function handleDemoRequest(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const operation = url.pathname.split('/').at(-1);
@@ -159,17 +185,23 @@ export async function handleDemoRequest(request: Request): Promise<Response> {
   try {
     const active = service();
     if (operation === 'incident') {
-      return json({ incidentId: DEMO.incidentId, ...scope, state: await active.read(), mode: active.mode, target: active.target });
+      return json({
+        incidentId: DEMO.incidentId, ...scope, state: await active.read(), mode: active.mode, target: active.target,
+        investigationRequiresAuth: investigationRequiresAuth(),
+      });
     }
     const origin = request.headers.get('origin');
     if (origin && origin !== url.origin) {
       return json({ error: 'OPERATOR_UNAUTHORIZED' }, 403);
     }
-    const text = await request.text();
-    if (text.length > 8_192) return json({ error: 'REQUEST_TOO_LARGE' }, 413);
+    const operatorToken = /^Bearer ([^\s]+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
+    if (operation === 'investigate' && investigationRequiresAuth() && !active.isOperator(operatorToken)) {
+      return json({ error: 'OPERATOR_UNAUTHORIZED' }, 403);
+    }
+    const text = await readBody(request);
+    if (text === null) return json({ error: 'REQUEST_TOO_LARGE' }, 413);
     const body: unknown = JSON.parse(text);
     if (!isRecord(body)) return json({ error: 'INVALID_REQUEST' }, 400);
-    const operatorToken = /^Bearer ([^\s]+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
     if (operation === 'investigate') {
       if (body.incidentId !== DEMO.incidentId) return json({ error: 'INCIDENT_NOT_FOUND' }, 404);
       const state = await active.read();

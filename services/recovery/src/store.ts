@@ -61,16 +61,20 @@ export function openRecoveryStore(databasePath: string) {
         INSERT OR IGNORE INTO simulated_incident (id, state) VALUES (1, 'degraded');
       `);
       const readState = database.prepare('SELECT state FROM simulated_incident WHERE id = 1');
-      const restore = database.prepare("UPDATE simulated_incident SET state = 'healthy' WHERE id = 1 AND state = 'degraded'");
+      const restore = database.prepare(`
+        UPDATE simulated_incident SET state = 'healthy'
+        WHERE id = 1 AND state = 'degraded' AND ${CURRENT_MILLISECONDS} < ?
+      `);
       return {
         async read(): Promise<Health> {
           const state = readState.get()?.state;
           if (state !== 'degraded' && state !== 'healthy') throw new Error('RECOVERY_STATE_UNAVAILABLE');
           return state;
         },
-        async restore() {
-          if (restore.run().changes !== 1) throw new Error('RECOVERY_STATE_CHANGED');
-          return {};
+        async restore(expiresAt: number) {
+          if (restore.run(expiresAt).changes === 1) return {};
+          if (expiresAt <= Date.now()) throw new Error('APPROVAL_EXPIRED');
+          throw new Error('RECOVERY_STATE_CHANGED');
         },
       };
     },

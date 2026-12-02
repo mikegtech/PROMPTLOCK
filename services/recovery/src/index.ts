@@ -74,6 +74,7 @@ export function createRecoveryService(options: RecoveryOptions, liveBackend = cr
     plan,
     target,
     mode,
+    isOperator,
     async read() {
       try {
         return await backend.read();
@@ -124,7 +125,9 @@ export function createRecoveryService(options: RecoveryOptions, liveBackend = cr
       try {
         ({ awsRequestId } = await backend.restore(expiresAt));
       } catch (error) {
-        if (error instanceof Error && error.message === 'APPROVAL_EXPIRED') return deny('APPROVAL_EXPIRED');
+        if (error instanceof Error && (error.message === 'APPROVAL_EXPIRED' || error.message === 'RECOVERY_TARGET_UNVERIFIED')) {
+          return deny(error.message);
+        }
         const stateChanged = error instanceof Error &&
           (error.name === 'ConditionalCheckFailedException' || error.message === 'RECOVERY_STATE_CHANGED');
         return {
